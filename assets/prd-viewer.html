@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>原型文档 · PRD</title>
+  <style>
+    /* ==================== 基础（统一设计令牌） ==================== */
+    :root {
+      --blue: #165DFF;
+      --blue-dark: #0E42D2;
+      --ink: #1D2129;
+      --text: #4E5969;
+      --muted: #86909C;
+      --line: #E5E6EB;
+      --line-2: #F2F3F5;
+      --bg: #F5F7FA;
+      --white: #fff;
+      --green: #00B42A;
+      --amber: #D46B08;
+      --red: #CF1322;
+      --mono: 'SF Mono', 'Menlo', Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F5F7FA; }
+    ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ==================== 顶栏 ==================== */
+    .doc-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 60px;
+      padding: 0 24px;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 32px; height: 32px; flex: none;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff; font-weight: 700; font-size: 15px;
+    }
+    .brand-name { font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .doc-tag {
+      flex: none;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(22, 93, 255, .1);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .doc-actions { display: flex; align-items: center; gap: 10px; }
+    .doc-switch {
+      display: flex;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 6px;
+      background: var(--line-2);
+    }
+    .doc-switch a {
+      padding: 4px 10px;
+      border-radius: 4px;
+      color: var(--text);
+      font-size: 12px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .doc-switch a:hover { color: var(--blue); text-decoration: none; }
+    .doc-switch a.active { background: var(--white); color: var(--blue); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--text);
+      font-size: 12px;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: all .15s;
+    }
+    .btn:hover { border-color: #BCD0FF; color: var(--blue); text-decoration: none; }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); color: #fff; }
+
+    /* ==================== 布局 ==================== */
+    .doc-layout {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 28px;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      align-items: start;
+    }
+    .doc-toc {
+      position: sticky;
+      top: 84px;
+      max-height: calc(100vh - 110px);
+      overflow: auto;
+      padding-bottom: 8px;
+    }
+    .toc-title {
+      padding: 0 10px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .05em;
+    }
+    .toc-list a {
+      display: block;
+      padding: 5px 10px;
+      border-left: 2px solid transparent;
+      border-radius: 0 4px 4px 0;
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.5;
+      text-decoration: none;
+    }
+    .toc-list a.level-3 { padding-left: 22px; color: var(--muted); font-size: 11.5px; }
+    .toc-list a:hover { color: var(--blue); background: rgba(22, 93, 255, .05); text-decoration: none; }
+    .toc-list a.active { color: var(--blue); border-left-color: var(--blue); background: rgba(22, 93, 255, .08); font-weight: 600; }
+
+    .doc-main { min-width: 0; }
+    .doc-meta h1 { margin: 0 0 8px; color: var(--ink); font-size: 24px; line-height: 1.35; letter-spacing: -.3px; }
+    .doc-subtitle { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    .doc-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .doc-badge {
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--white);
+      color: var(--text);
+      font-size: 11px;
+    }
+    .doc-badge.mono { font-family: var(--mono); }
+    .doc-footnote { margin-top: 18px; color: var(--muted); font-size: 11px; text-align: right; }
+
+    /* ==================== Markdown 正文 ==================== */
+    .markdown-body {
+      padding: 32px 40px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.85;
+    }
+    .markdown-body > :first-child { margin-top: 0 !important; }
+    .markdown-body h2 {
+      margin: 34px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line-2);
+      color: var(--ink);
+      font-size: 18px;
+      scroll-margin-top: 80px;
+    }
+    .markdown-body h3 { margin: 24px 0 8px; color: var(--ink); font-size: 15px; scroll-margin-top: 80px; }
+    .markdown-body h4 { margin: 18px 0 6px; color: var(--ink); font-size: 14px; scroll-margin-top: 80px; }
+    .markdown-body p { margin: 8px 0; }
+    .markdown-body strong { color: var(--ink); font-weight: 600; }
+    .markdown-body hr { margin: 26px 0; border: 0; border-top: 1px solid var(--line-2); }
+    .markdown-body blockquote {
+      margin: 16px 0;
+      padding: 12px 16px;
+      background: #FFFBF0;
+      border: 1px solid #FDE68A;
+      border-left: 3px solid #F59E0B;
+      border-radius: 6px;
+      color: #78500A;
+      font-size: 12.5px;
+      line-height: 1.8;
+    }
+    .markdown-body blockquote p { margin: 0; }
+    .markdown-body ul, .markdown-body ol { margin: 8px 0; padding-left: 22px; }
+    .markdown-body li { margin: 4px 0; }
+    .markdown-body li > ul, .markdown-body li > ol { margin: 3px 0; }
+    .markdown-body li.task { display: flex; align-items: flex-start; gap: 8px; margin-left: -20px; list-style: none; }
+    .task-box {
+      flex: none;
+      width: 14px; height: 14px;
+      margin-top: 5px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid #C9CDD4;
+      border-radius: 3px;
+      background: #fff;
+      color: #fff;
+      font-size: 9px;
+      line-height: 1;
+    }
+    .task-box.checked { background: var(--blue); border-color: var(--blue); }
+    .task-text { flex: 1; }
+    .table-wrap { margin: 12px 0; overflow-x: auto; }
+    .markdown-body table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.65; }
+    .markdown-body th {
+      padding: 9px 12px;
+      background: #F5F7FA;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .markdown-body td { padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+    .markdown-body th:first-child, .markdown-body td:first-child { white-space: nowrap; }
+    .markdown-body tbody tr:nth-child(even) td { background: #FCFCFD; }
+    .markdown-body code {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--line-2);
+      color: #C7254E;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .markdown-body pre {
+      margin: 12px 0;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #F7F8FA;
+      overflow-x: auto;
+    }
+    .markdown-body pre code {
+      padding: 0;
+      background: none;
+      color: #1D2129;
+      font-size: 12.5px;
+      line-height: 1.75;
+      white-space: pre;
+    }
+
+    /* ==================== 空状态 / 响应式 ==================== */
+    .doc-empty { padding: 80px 20px; text-align: center; color: var(--muted); font-size: 13px; }
+    .doc-empty strong { display: block; margin-bottom: 8px; color: var(--ink); font-size: 16px; }
+    @media (max-width: 1100px) {
+      .doc-layout { grid-template-columns: 210px minmax(0, 1fr); gap: 20px; }
+      .markdown-body { padding: 26px 28px; }
+    }
+    @media (max-width: 900px) {
+      .doc-layout { grid-template-columns: minmax(0, 1fr); padding: 18px 14px 48px; }
+      .doc-toc { display: none; }
+      .doc-header { flex-wrap: wrap; height: auto; padding: 10px 14px; gap: 8px; }
+      .doc-actions { flex-wrap: wrap; }
+      .brand-name { font-size: 14px; }
+      .markdown-body { padding: 20px 16px; font-size: 13.5px; }
+      .doc-meta h1 { font-size: 20px; }
+      .btn .btn-text { display: none; }
+    }
+    @media print {
+      body { background: #fff; }
+      .doc-header, .doc-toc, .doc-footnote, .doc-badges { display: none; }
+      .doc-layout { display: block; max-width: none; padding: 0; }
+      .markdown-body { border: 0; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="doc-header">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 4v6m10-6v6M5 11h14v9H5z"/></svg></div>
+      <span class="brand-name">商城后台管理系统</span>
+      <span class="doc-tag">原型文档</span>
+    </div>
+    <div class="doc-actions">
+      <div class="doc-switch" id="docSwitch" aria-label="切换文档"></div>
+      <a class="btn" id="rawLink" href="#" target="_blank" rel="noopener" title="打开原始 Markdown 文件">原文 ↗</a>
+      <a class="btn primary" id="backLink" href="#">← 返回原型</a>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <aside class="doc-toc" aria-label="文档目录">
+      <div class="toc-title">目录</div>
+      <nav class="toc-list" id="tocList"></nav>
+    </aside>
+
+    <div class="doc-main">
+      <div class="doc-meta">
+        <h1 id="docTitle">正在加载文档…</h1>
+        <p class="doc-subtitle" id="docSubtitle"></p>
+        <div class="doc-badges" id="docBadges"></div>
+      </div>
+      <article class="markdown-body" id="docContent"></article>
+      <div class="doc-footnote" id="docFootnote"></div>
+    </div>
+  </div>
+
+  <script src="prd-content.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var docs = window.PRD_DOCS || {};
+      var order = window.PRD_ORDER || Object.keys(docs);
+      var params = new URLSearchParams(location.search);
+      var key = params.get('doc');
+
+      if (!key || !docs[key]) key = order[0];
+
+      if (!key || !docs[key]) {
+        document.getElementById('docTitle').textContent = '文档不存在';
+        document.getElementById('docContent').innerHTML =
+          '<div class="doc-empty"><strong>没有找到对应的 PRD 文档</strong>' +
+          '请确认已运行 node shared/build-prd.js 生成 shared/prd-content.js。</div>';
+        return;
+      }
+
+      var doc = docs[key];
+
+      document.title = doc.title + ' · 原型文档';
+      document.getElementById('docTitle').textContent = doc.title;
+      document.getElementById('docSubtitle').textContent = doc.subtitle || '';
+
+      var badges = [
+        ['模块', doc.module],
+        ['版本', doc.version],
+        ['更新', doc.updated],
+        ['来源', doc.source]
+      ];
+      document.getElementById('docBadges').innerHTML = badges.map(function (item) {
+        var cls = item[0] === '来源' ? 'doc-badge mono' : 'doc-badge';
+        return '<span class="' + cls + '">' + item[0] + '：' + item[1] + '</span>';
+      }).join('');
+
+      document.getElementById('docContent').innerHTML = doc.html;
+      document.getElementById('backLink').href = '../' + doc.back;
+      document.getElementById('rawLink').href = '../' + doc.source;
+
+      document.getElementById('docFootnote').textContent =
+        '文档为构建快照 · 修改 PRD 后双击项目根目录的「更新文档.bat」，或运行 node shared/build-prd.js 后刷新本页';
+
+      /* 文档切换 */
+      var switcher = document.getElementById('docSwitch');
+      order.forEach(function (docKey) {
+        var target = docs[docKey];
+        if (!target) return;
+        var link = document.createElement('a');
+        link.href = 'prd-viewer.html?doc=' + encodeURIComponent(docKey);
+        link.textContent = target.short || target.title || docKey;
+        if (docKey === key) link.className = 'active';
+        switcher.appendChild(link);
+      });
+
+      /* 目录 */
+      var tocList = document.getElementById('tocList');
+      var tocLinks = [];
+      (doc.toc || []).forEach(function (item) {
+        var link = document.createElement('a');
+        link.href = '#' + item.id;
+        link.textContent = item.text;
+        link.className = 'level-' + item.level;
+        link.setAttribute('data-target', item.id);
+        tocList.appendChild(link);
+        tocLinks.push(link);
+      });
+
+      /* 滚动高亮当前章节 */
+      var headings = tocLinks.map(function (link) {
+        return document.getElementById(link.getAttribute('data-target'));
+      }).filter(Boolean);
+
+      function onScroll() {
+        var current = headings[0] || null;
+        var offset = 96;
+        headings.forEach(function (heading) {
+          if (heading.getBoundingClientRect().top <= offset) current = heading;
+        });
+        tocLinks.forEach(function (link) {
+          var match = current && link.getAttribute('data-target') === current.id;
+          link.classList.toggle('active', !!match);
+        });
+      }
+
+      var ticking = false;
+      window.addEventListener('scroll', function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          onScroll();
+          ticking = false;
+        });
+      }, { passive: true });
+      onScroll();
+
+      /* 目录点击后关闭移动端焦点 */
+      tocList.addEventListener('click', function (event) {
+        var link = event.target.closest('a');
+        if (link) {
+          history.replaceState(null, '', link.getAttribute('href'));
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
